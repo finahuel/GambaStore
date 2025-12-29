@@ -1,0 +1,2473 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Thai Cream — Pedidos</title>
+    <meta
+      name="description"
+      content="Pedí los mejores helados tailandeses de Posadas. Armá tu Thai Cream con tus toppings favoritos."
+    />
+    <meta
+      name="keywords"
+      content="Helados, Thai Cream, Posadas, Helado Tailandés, Delivery, Helado Posadas, Eventos Helado, Puesto Helado, Servicio Evento"
+    />
+
+    <meta property="og:title" content="Thai Cream — Pedidos Online" />
+    <meta
+      property="og:description"
+      content="¡Armá tu helado y te lo llevamos!"
+    />
+    <meta
+      property="og:image"
+      content="https://i.postimg.cc/9QLq7JY6/ipost.png"
+    />
+    <meta property="og:url" content="https://thaicreamposadas.com" />
+    <meta property="og:type" content="website" />
+
+    <link rel="icon" type="/favicon.png" href="/favicon.png?v=1" />
+
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap"
+      rel="stylesheet"
+    />
+
+    <!-- Leaflet CSS -->
+    <link
+      rel="stylesheet"
+      href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+      integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY="
+      crossorigin=""
+    />
+
+    <style>
+      :root {
+        --bg: #fffef7;
+        --primary: #be3823;
+        --secondary: #000000;
+        --light: #f9f9e0;
+        --dark: #5a1d14;
+        --card: #ffffff;
+        --muted: #777777;
+        --shadow: 0 6px 20px rgba(137, 45, 30, 0.1);
+        --shadow-light: 0 4px 12px rgba(137, 45, 30, 0.08);
+      }
+
+      /* ============================
+   RESET Y CONTENEDOR PRINCIPAL
+============================ */
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+
+      html,
+      body {
+        width: 100%;
+        overflow-x: hidden;
+        scroll-behavior: smooth;
+      }
+
+      body {
+        font-family: Inter, system-ui, "Helvetica Neue", Arial;
+        background: var(--bg);
+        -webkit-font-smoothing: antialiased;
+        padding-top: 70px;
+        color: #333;
+        padding-bottom: 80px;
+        margin: 0;
+        padding: 0;
+      }
+
+      img {
+        display: block;
+        max-width: 100%;
+      }
+
+      .wrap {
+        max-width: 1100px;
+        margin: 0 auto;
+        padding: 20px;
+      }
+
+      /* LOGO MEJORADO */
+
+      .social-btn {
+        width: 46px;
+        height: 46px;
+        border-radius: 12px;
+        border: 1px solid #e2e2e2;
+        background: #fff;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        font-size: 0;
+        text-decoration: none;
+        color: #333;
+        position: relative;
+        overflow: hidden;
+      }
+
+      .social-btn::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: linear-gradient(45deg, var(--primary), var(--dark));
+        opacity: 0;
+        transition: opacity 0.3s ease;
+        z-index: 1;
+      }
+
+      .social-btn:hover {
+        transform: translateY(-3px) scale(1.05);
+        box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
+        border-color: transparent;
+      }
+
+      .social-btn .icon {
+        position: relative;
+        z-index: 2;
+        width: 22px;
+        height: 22px;
+        transition: all 0.3s ease;
+      }
+
+      .social-btn.instagram:hover .icon {
+        filter: brightness(0) invert(1);
+      }
+
+      .social-btn.whatsapp:hover .icon {
+        filter: brightness(0) invert(1);
+      }
+
+      .social-btn.instagram:hover::before {
+        opacity: 1;
+        background: linear-gradient(
+          45deg,
+          #405de6,
+          #5851db,
+          #833ab4,
+          #c13584,
+          #e1306c,
+          #fd1d1d
+        );
+      }
+
+      .social-btn.whatsapp:hover::before {
+        opacity: 1;
+        background: #25d366;
+      }
+
+      /* SVG icon styles */
+      .instagram-icon {
+        fill: #e1306c;
+      }
+
+      .whatsapp-icon {
+        fill: #25d366 !important; /* Color verde oficial de WhatsApp */
+      }
+
+      .social-btn:hover .instagram-icon {
+        fill: white;
+      }
+
+      .social-btn:hover .whatsapp-icon {
+        fill: white;
+      }
+
+      /* ============================
+        LAYOUT PRINCIPAL
+        ============================ */
+      .layout {
+        display: grid;
+        grid-template-columns: 1fr 380px;
+        gap: 25px;
+        align-items: start;
+        margin-top: 10px;
+      }
+
+      @media (min-width: 981px) {
+        .layout {
+          min-height: calc(100vh - 100px);
+        }
+
+        .sidebar {
+          position: sticky;
+          top: 10px;
+          max-height: none; /* ← quitamos límite */
+          overflow-y: visible; /* ← sin scroll interno */
+        }
+
+        /* si el carrito tiene lista interna */
+        .cart-list {
+          max-height: none;
+          overflow: visible;
+        }
+      }
+
+      /* ============================
+        PRODUCTOS
+        ============================ */
+      .products-container {
+        background: #fff;
+        border-radius: 20px;
+        padding: 25px;
+        box-shadow: var(--shadow);
+        height: fit-content;
+      }
+
+      .products-container h2 {
+        margin: 0 0 8px 0;
+        font-size: 24px;
+        color: var(--primary);
+        font-weight: 800;
+      }
+
+      .products-container .lead {
+        font-size: 14px;
+        color: var(--muted);
+        margin-bottom: 20px;
+      }
+
+      .products {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+        gap: 20px;
+      }
+
+      .product {
+        border-radius: 16px;
+        overflow: hidden;
+        background: #fff;
+        display: flex;
+        flex-direction: column;
+        border: 1px solid rgba(0, 0, 0, 0.08);
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        box-shadow: var(--shadow-light);
+      }
+
+      .product:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 15px 30px rgba(137, 45, 30, 0.15);
+      }
+
+      .product img {
+        width: 100%;
+        height: 140px;
+        object-fit: cover;
+        background: var(--light);
+      }
+
+      .product-body {
+        padding: 16px;
+        display: flex;
+        flex-direction: column;
+        flex: 1;
+      }
+
+      .product-title {
+        font-weight: 700;
+        font-size: 16px;
+        margin-bottom: 8px;
+        color: #333;
+      }
+
+      .price {
+        font-weight: 800;
+        color: var(--primary);
+        font-size: 18px;
+        margin-bottom: 12px;
+      }
+
+      .product-foot {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-top: auto;
+      }
+
+      /* ============================
+        SIDEBAR (CARRITO + FORMULARIO)
+        ============================ */
+      .sidebar-card {
+        background: #fff;
+        border-radius: 20px;
+        padding: 25px;
+        margin-bottom: 30px;
+        box-shadow: var(--shadow);
+      }
+
+      .sidebar-card h3 {
+        margin: 0 0 15px 0;
+        font-size: 20px;
+        color: var(--primary);
+        font-weight: 800;
+      }
+
+      /* CARRITO */
+      .cart-list {
+        max-height: 300px;
+        overflow-y: auto;
+        padding-right: 10px;
+      }
+
+      .cart-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        padding: 12px 0;
+        border-bottom: 1px solid #eee;
+      }
+
+      .cart-row:last-child {
+        border-bottom: none;
+      }
+
+      .cart-row > div:first-child {
+        flex: 1;
+        padding-right: 15px;
+      }
+
+      .cart-row > div:last-child {
+        text-align: right;
+        min-width: 100px;
+      }
+
+      .cart-row b {
+        color: #333;
+        font-size: 15px;
+      }
+
+      .cart-row .small {
+        font-size: 13px;
+        color: var(--muted);
+        margin-top: 4px;
+        line-height: 1.4;
+      }
+
+      .cart-row .price {
+        font-size: 16px;
+        font-weight: 800;
+        color: var(--primary);
+      }
+
+      .cart-total {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-top: 15px;
+        padding-top: 15px;
+        border-top: 2px solid #eee;
+      }
+
+      .cart-total .label {
+        font-weight: 600;
+        color: #333;
+      }
+
+      .cart-total .amount {
+        font-weight: 800;
+        font-size: 22px;
+        color: var(--primary);
+      }
+
+      /* FORMULARIO */
+      .nice-form {
+        display: flex;
+        flex-direction: column;
+        gap: 18px;
+      }
+
+      .form-field {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+
+      .form-field label {
+        font-weight: 600;
+        color: #333;
+        font-size: 14px;
+      }
+
+      .nice-form input,
+      .nice-form select,
+      .nice-form textarea {
+        width: 100%;
+        padding: 12px 15px;
+        border-radius: 12px;
+        border: 1px solid #ddd;
+        font-size: 15px;
+        background: #fff;
+        transition: all 0.3s;
+      }
+
+      .nice-form input:focus,
+      .nice-form select:focus,
+      .nice-form textarea:focus {
+        border-color: var(--primary);
+        box-shadow: 0 0 0 3px rgba(137, 45, 30, 0.15);
+        outline: none;
+      }
+
+      .time-note {
+        font-size: 13px;
+        color: var(--muted);
+        margin-top: 4px;
+      }
+
+      .payment-msg {
+        font-size: 13px;
+        color: var(--primary);
+        margin-top: 6px;
+        font-weight: 600;
+        display: none;
+      }
+
+      /* ============================
+        BOTONES
+        ============================ */
+      .btn {
+        padding: 12px 20px;
+        border-radius: 12px;
+        border: none;
+        cursor: pointer;
+        font-weight: 700;
+        font-size: 15px;
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .btn-primary {
+        background: linear-gradient(135deg, var(--primary), var(--dark));
+        color: white;
+      }
+
+      .btn-primary:hover {
+        background: linear-gradient(135deg, var(--dark), var(--primary));
+        transform: translateY(-2px);
+        box-shadow: 0 8px 20px rgba(137, 45, 30, 0.25);
+      }
+
+      .btn-ghost {
+        background: transparent;
+        border: 1px solid #ddd;
+        color: #555;
+      }
+
+      .btn-ghost:hover {
+        background: #f9f9f9;
+        border-color: var(--primary);
+        color: var(--primary);
+      }
+
+      .product .btn-primary {
+        padding: 10px 18px;
+        font-size: 14px;
+        border-radius: 10px;
+      }
+
+      /* ============================
+        FOOTER FIJO REDISEÑADO - MEJORADO PARA MÓVIL
+        ============================ */
+      .fixed-footer {
+        position: fixed;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: rgba(255, 255, 255, 0.98);
+        backdrop-filter: blur(10px);
+        padding: 12px 20px;
+        border-top: 1px solid rgba(0, 0, 0, 0.08);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        z-index: 200;
+        box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.1);
+        transform: translateY(100%);
+        transition: transform 0.3s ease;
+      }
+
+      .fixed-footer.visible {
+        transform: translateY(0);
+      }
+
+      .footer-left {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-shrink: 0;
+      }
+
+      /* BOTÓN DE CARRITO ESTÉTICO */
+      .cart-total-btn {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        background: linear-gradient(135deg, var(--primary), var(--dark));
+        color: white;
+        padding: 10px 16px;
+        border-radius: 12px;
+        border: none;
+        cursor: pointer;
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        font-weight: 700;
+        font-size: 16px;
+        box-shadow: 0 4px 12px rgba(137, 45, 30, 0.2);
+        white-space: nowrap;
+        flex-shrink: 0;
+      }
+
+      .cart-total-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 20px rgba(137, 45, 30, 0.3);
+        background: linear-gradient(135deg, var(--dark), var(--primary));
+      }
+
+      .cart-total-btn .cart-icon {
+        width: 20px;
+        height: 20px;
+        stroke-width: 2.5;
+      }
+
+      .cart-total-btn .total-amount {
+        font-weight: 800;
+        font-size: 18px;
+        margin-left: 4px;
+      }
+
+      .fixed-footer .footer-actions {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+        flex-wrap: nowrap;
+      }
+
+      .fixed-footer .btn-ghost {
+        padding: 10px 14px;
+        font-size: 14px;
+        white-space: nowrap;
+      }
+
+      .fixed-button {
+        background-color: var(--primary) !important;
+        color: var(--secondary) !important; /* Letras en el amarillo cremita */
+        width: 150px;
+        height: 60px;
+        border-radius: 15px;
+        font-size: 15px !important;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        border: none;
+        box-shadow: 0 4px 15px rgba(137, 45, 30, 0.3);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .fixed-button:hover {
+        background: linear-gradient(135deg, var(--dark), var(--primary));
+        transform: translateY(-2px);
+        box-shadow: 0 8px 20px rgba(137, 45, 30, 0.25);
+      }
+
+      /* ============================
+        MODAL DE PRODUCTOS
+        ============================ */
+      #modal {
+        position: fixed;
+        left: 0;
+        top: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.7);
+        display: none;
+        align-items: center;
+        justify-content: center;
+        padding: 20px;
+        z-index: 2000;
+        backdrop-filter: blur(5px);
+      }
+
+      #modal .sheet {
+        width: 100%;
+        max-width: 600px;
+        background: #fff;
+        border-radius: 24px;
+        padding: 25px;
+        max-height: 85vh;
+        overflow-y: auto;
+        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        animation: modalSlideIn 0.3s ease;
+      }
+
+      @keyframes modalSlideIn {
+        from {
+          opacity: 0;
+          transform: translateY(30px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      .modal-header {
+        display: flex;
+        gap: 20px;
+        align-items: center;
+        margin-bottom: 25px;
+        padding-bottom: 20px;
+        border-bottom: 1px solid #eee;
+      }
+
+      .modal-header img {
+        width: 120px;
+        height: 100px;
+        object-fit: cover;
+        border-radius: 12px;
+        flex-shrink: 0;
+      }
+
+      .modal-header h2 {
+        margin: 0;
+        font-size: 22px;
+        color: var(--primary);
+        font-weight: 800;
+      }
+
+      .modal-section {
+        margin-bottom: 25px;
+      }
+
+      .modal-section h3 {
+        margin: 0 0 12px 0;
+        font-size: 18px;
+        color: #333;
+        font-weight: 700;
+      }
+
+      .topping-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+        gap: 10px;
+        max-height: 160px;
+        overflow-y: auto;
+        padding: 5px;
+      }
+
+      .chip {
+        padding: 10px 12px;
+        border-radius: 10px;
+        border: 1px solid #e0e0e0;
+        background: #fff;
+        cursor: pointer;
+        transition: all 0.2s;
+        font-size: 14px;
+        text-align: center;
+        user-select: none;
+      }
+
+      .chip:hover {
+        border-color: var(--primary);
+        background: var(--light);
+      }
+
+      .chip.active {
+        background: linear-gradient(135deg, var(--primary), var(--dark));
+        color: white;
+        border-color: transparent;
+        font-weight: 600;
+      }
+
+      .sauce-list {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 10px;
+      }
+
+      @media (min-width: 480px) {
+        .sauce-list {
+          grid-template-columns: repeat(4, 1fr);
+        }
+      }
+
+      .sauce {
+        padding: 12px;
+        border-radius: 10px;
+        border: 1px solid #e0e0e0;
+        background: #fff;
+        cursor: pointer;
+        transition: all 0.2s;
+        text-align: center;
+        font-size: 14px;
+        user-select: none;
+      }
+
+      .sauce:hover {
+        border-color: var(--primary);
+        background: var(--light);
+      }
+
+      .sauce.active {
+        background: var(--primary);
+        color: white;
+        border-color: transparent;
+        font-weight: 600;
+      }
+
+      .quantity-selector {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        justify-content: center;
+        max-width: 200px;
+      }
+
+      .qty-btn {
+        width: 45px;
+        height: 45px;
+        border-radius: 10px;
+        border: 1px solid #ddd;
+        background: white;
+        font-size: 22px;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: all 0.2s;
+        color: #333;
+      }
+
+      .qty-btn:hover {
+        background: #f5f5f5;
+        border-color: var(--primary);
+      }
+
+      #modalQty {
+        width: 80px;
+        text-align: center;
+        padding: 12px;
+        border-radius: 10px;
+        border: 1px solid #ddd;
+        font-size: 18px;
+        font-weight: 700;
+        background: #fff;
+        -moz-appearance: textfield;
+        appearance: textfield;
+      }
+
+      #modalQty::-webkit-outer-spin-button,
+      #modalQty::-webkit-inner-spin-button {
+        -webkit-appearance: none;
+        appearance: none;
+        margin: 0;
+      }
+
+      .cucharita-option {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 15px;
+        border-radius: 12px;
+        border: 1px solid #e0e0e0;
+        background: #fafafa;
+      }
+
+      .cucharita-option input[type="checkbox"] {
+        width: 22px;
+        height: 22px;
+        accent-color: var(--primary);
+        cursor: pointer;
+        flex-shrink: 0;
+      }
+
+      .cucharita-option label {
+        font-size: 16px;
+        cursor: pointer;
+        flex: 1;
+        color: #333;
+        font-weight: 500;
+      }
+
+      .modal-actions {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-top: 30px;
+        padding-top: 20px;
+        border-top: 1px solid #eee;
+      }
+
+      .modal-price {
+        font-weight: 800;
+        font-size: 24px;
+        color: var(--primary);
+      }
+
+      /* ============================
+        MODAL DEL MAPA
+        ============================ */
+      #mapModal {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.7);
+        display: none;
+        align-items: center;
+        justify-content: center;
+        z-index: 3000;
+        padding: 20px;
+      }
+
+      .map-container {
+        background: white;
+        border-radius: 24px;
+        padding: 25px;
+        width: 100%;
+        max-width: 800px;
+        max-height: 90vh;
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+      }
+
+      #map {
+        width: 100%;
+        flex: 1;
+        min-height: 400px;
+        border-radius: 12px;
+        margin: 15px 0;
+        border: 1px solid #ddd;
+      }
+
+      .map-actions {
+        display: flex;
+        gap: 12px;
+        justify-content: flex-end;
+        margin-top: 20px;
+      }
+
+      #selectedAddress {
+        margin: 15px 0;
+        padding: 15px;
+        background: #f7f7f7;
+        border-radius: 12px;
+        font-size: 14px;
+      }
+
+      .open-map-btn {
+        margin-top: 8px;
+        font-size: 14px;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        padding: 8px 12px;
+      }
+
+      .address-input-container {
+        position: relative;
+      }
+
+      #addressSuggestions {
+        border: 1px solid #ddd;
+        border-radius: 10px;
+        background: white;
+        max-height: 200px;
+        overflow-y: auto;
+        position: absolute;
+        width: 100%;
+        z-index: 100;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        display: none;
+        margin-top: 4px;
+      }
+
+      .suggestion-item {
+        padding: 12px;
+        cursor: pointer;
+        border-bottom: 1px solid #f0f0f0;
+        font-size: 14px;
+      }
+
+      .suggestion-item:hover {
+        background-color: #f7f7f7;
+      }
+
+      /* ============================
+        RESPONSIVE - MEJORADO
+        ============================ */
+      @media (max-width: 1100px) {
+        .wrap {
+          padding: 15px;
+        }
+      }
+
+      @media (max-width: 980px) {
+        .layout {
+          grid-template-columns: 1fr;
+          gap: 20px;
+        }
+
+        .sidebar {
+          position: static;
+          max-height: none;
+        }
+
+        .products-container,
+        .sidebar-card {
+          padding: 20px;
+        }
+
+        body {
+          padding-bottom: 50px;
+        }
+      }
+
+      @media (max-width: 768px) {
+        .social-btn {
+          width: 42px;
+          height: 42px;
+        }
+
+        .products {
+          grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+          gap: 15px;
+        }
+
+        .product img {
+          height: 120px;
+        }
+
+        .modal-header {
+          flex-direction: column;
+          text-align: center;
+        }
+
+        .modal-header img {
+          width: 100%;
+          height: 120px;
+        }
+
+        .topping-grid {
+          grid-template-columns: repeat(2, 1fr);
+          max-height: 200px;
+        }
+
+        .modal-actions {
+          flex-direction: column;
+          gap: 15px;
+        }
+
+        .modal-actions .btn {
+          width: 100%;
+        }
+
+        /* FOOTER MEJORADO PARA MÓVIL - UNA SOLA LÍNEA */
+        .fixed-footer {
+          padding: 10px 12px;
+          flex-wrap: nowrap;
+          justify-content: space-between;
+          gap: 8px;
+        }
+
+        .footer-left {
+          order: 1;
+          flex: 1;
+          min-width: 0;
+          overflow: hidden;
+        }
+
+        .footer-actions {
+          order: 2;
+          flex: 1;
+          justify-content: flex-end;
+          min-width: 0;
+          margin-bottom: 0;
+        }
+
+        .cart-total-btn {
+          padding: 8px 12px;
+          font-size: 14px;
+          max-width: 140px;
+          overflow: hidden;
+        }
+
+        .cart-total-btn .total-amount {
+          font-size: 16px;
+        }
+
+        .fixed-footer .btn-ghost {
+          padding: 8px 10px;
+          font-size: 13px;
+          min-width: 80px;
+        }
+
+        .fixed-button {
+          padding: 8px 14px;
+          font-size: 13px;
+          min-width: 100px;
+        }
+      }
+
+      @media (max-width: 580px) {
+        .fixed-footer {
+          gap: 6px;
+        }
+
+        .cart-total-btn {
+          padding: 8px 10px;
+          font-size: 13px;
+          max-width: 120px;
+        }
+
+        .cart-total-btn .cart-icon {
+          width: 16px;
+          height: 16px;
+        }
+
+        .cart-total-btn .total-amount {
+          font-size: 15px;
+        }
+
+        .fixed-footer .btn-ghost {
+          padding: 7px 8px;
+          font-size: 12px;
+          min-width: 70px;
+        }
+
+        .fixed-button {
+          padding: 7px 10px;
+          font-size: 12px;
+          min-width: 90px;
+        }
+      }
+
+      @media (max-width: 480px) {
+        .products {
+          grid-template-columns: repeat(2, 1fr);
+          gap: 12px;
+        }
+
+        .product-body {
+          padding: 12px;
+        }
+
+        .product-title {
+          font-size: 15px;
+        }
+
+        .price {
+          font-size: 16px;
+        }
+
+        .product .btn-primary {
+          padding: 8px 12px;
+          font-size: 13px;
+        }
+
+        .sauce-list {
+          grid-template-columns: repeat(2, 1fr);
+        }
+
+        /* Ajustes adicionales para pantallas muy pequeñas */
+        .fixed-footer {
+          padding: 8px 10px;
+        }
+
+        .cart-total-btn {
+          padding: 6px 8px;
+          font-size: 12px;
+          max-width: 110px;
+        }
+
+        .cart-total-btn .total-amount {
+          font-size: 14px;
+        }
+
+        .fixed-footer .btn-ghost,
+        .fixed-button {
+          padding: 6px 6px;
+          font-size: 12px;
+        }
+      }
+
+      @media (max-width: 360px) {
+        .products {
+          grid-template-columns: 1fr;
+        }
+
+        .social-btn {
+          width: 38px;
+          height: 38px;
+        }
+
+        /* Último ajuste para pantallas muy pequeñas */
+        .cart-total-btn {
+          padding: 6px 8px;
+          font-size: 11px;
+          max-width: 100px;
+        }
+
+        .cart-total-btn .total-amount {
+          font-size: 13px;
+        }
+      }
+
+      /* Ajustes generales */
+      .small {
+        font-size: 13px;
+        color: var(--muted);
+      }
+
+      .text-center {
+        text-align: center;
+      }
+
+      .mb-10 {
+        margin-bottom: 10px;
+      }
+
+      .mb-15 {
+        margin-bottom: 15px;
+      }
+
+      .mb-20 {
+        margin-bottom: 20px;
+      }
+
+      .mt-10 {
+        margin-top: 10px;
+      }
+
+      .mt-15 {
+        margin-top: 15px;
+      }
+
+      .mt-20 {
+        margin-top: 20px;
+      }
+
+      /* Scrollbar personalizado */
+      ::-webkit-scrollbar {
+        width: 8px;
+        height: 8px;
+      }
+
+      ::-webkit-scrollbar-track {
+        background: #f1f1f1;
+        border-radius: 4px;
+      }
+
+      ::-webkit-scrollbar-thumb {
+        background: #ccc;
+        border-radius: 4px;
+      }
+
+      ::-webkit-scrollbar-thumb:hover {
+        background: #aaa;
+      }
+
+      /* Controlamos el espaciado del botón + referencia */
+      .open-map-row {
+        display: flex;
+        flex-direction: column;
+        gap: 10px; /* ajusta a 6px / 10px si querés más o menos espacio */
+        margin-top: 8px;
+      }
+      .open-map-row .open-map-btn {
+        margin-top: 0px; /* evitamos doble margen */
+      }
+      /* ============================
+  MODAL DEL MAPA - ESTILO MEJORADO
+  ============================ */
+      #mapModal {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.7);
+        display: none;
+        align-items: center;
+        justify-content: center;
+        z-index: 3000;
+        padding: 20px;
+        backdrop-filter: blur(8px);
+      }
+
+      .map-container {
+        background: var(--card);
+        border-radius: 24px;
+        width: 100%;
+        max-width: 800px;
+        height: 90vh;
+        max-height: 90vh;
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+        box-shadow: 0 25px 60px rgba(137, 45, 30, 0.25);
+        border: 1px solid rgba(137, 45, 30, 0.1);
+        animation: mapModalSlideIn 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+      }
+
+      @keyframes mapModalSlideIn {
+        from {
+          opacity: 0;
+          transform: translateY(40px) scale(0.95);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0) scale(1);
+        }
+      }
+
+      .map-header {
+        padding: 24px 30px 20px;
+        border-bottom: 1px solid rgba(0, 0, 0, 0.08);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-shrink: 0;
+        background: linear-gradient(135deg, #fff 0%, #fffef7 100%);
+      }
+
+      .map-header h3 {
+        margin: 0;
+        font-size: 22px;
+        color: var(--primary);
+        font-weight: 800;
+        letter-spacing: -0.3px;
+      }
+
+      .map-close-btn {
+        background: rgba(137, 45, 30, 0.08);
+        border: none;
+        font-size: 26px;
+        color: var(--primary);
+        cursor: pointer;
+        width: 44px;
+        height: 44px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 14px;
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        font-weight: 300;
+        line-height: 1;
+      }
+
+      .map-close-btn:hover {
+        background: var(--primary);
+        color: white;
+        transform: rotate(90deg);
+        box-shadow: 0 6px 20px rgba(137, 45, 30, 0.2);
+      }
+
+      .map-content-wrapper {
+        flex: 1;
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+        min-height: 0;
+        padding: 25px 30px 0;
+        background: var(--light);
+      }
+
+      #map {
+        width: 100%;
+        flex: 1;
+        min-height: 350px;
+        border: 2px solid rgba(137, 45, 30, 0.15);
+        border-radius: 18px;
+        box-shadow: var(--shadow-light);
+        overflow: hidden;
+        z-index: 1;
+      }
+
+      /* Estilos para el mapa de Leaflet */
+      .leaflet-container {
+        font-family: Inter, system-ui, "Helvetica Neue", Arial;
+        border-radius: 16px !important;
+      }
+
+      .leaflet-control-zoom {
+        border: none !important;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1) !important;
+        border-radius: 12px !important;
+        overflow: hidden;
+      }
+
+      .leaflet-control-zoom a {
+        border-radius: 0 !important;
+        background: white !important;
+        color: var(--primary) !important;
+        border: 1px solid rgba(0, 0, 0, 0.1) !important;
+      }
+
+      .leaflet-control-zoom a:hover {
+        background: var(--light) !important;
+      }
+
+      .address-display {
+        margin: 25px 0 0;
+        padding: 22px;
+        background: linear-gradient(135deg, #fff 0%, #f9f9e0 100%);
+        border-radius: 18px;
+        border: 1px solid rgba(137, 45, 30, 0.15);
+        flex-shrink: 0;
+        box-shadow: 0 4px 15px rgba(137, 45, 30, 0.05);
+      }
+
+      .address-label {
+        font-weight: 700;
+        margin-bottom: 10px;
+        color: var(--primary);
+        font-size: 16px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .address-label::before {
+        content: "📍";
+        font-size: 18px;
+      }
+
+      .address-text {
+        color: var(--dark);
+        font-size: 15px;
+        line-height: 1.5;
+        min-height: 22px;
+        font-weight: 500;
+        padding: 12px 15px;
+        background: white;
+        border-radius: 12px;
+        border: 1px solid rgba(0, 0, 0, 0.08);
+      }
+
+      .map-footer {
+        padding: 25px 30px;
+        border-top: 1px solid rgba(0, 0, 0, 0.08);
+        background: linear-gradient(135deg, #fff 0%, #fffef7 100%);
+        flex-shrink: 0;
+        box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.03);
+      }
+
+      .map-actions {
+        display: flex;
+        gap: 16px;
+        justify-content: flex-end;
+      }
+
+      .map-actions .btn {
+        min-width: 180px;
+        font-size: 16px;
+        padding: 14px 24px;
+        border-radius: 14px;
+        font-weight: 700;
+      }
+
+      .map-actions .btn-primary {
+        background: linear-gradient(135deg, var(--primary), var(--dark));
+        box-shadow: 0 6px 20px rgba(137, 45, 30, 0.2);
+      }
+
+      .map-actions .btn-primary:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 10px 25px rgba(137, 45, 30, 0.3);
+      }
+
+      .map-actions .btn-ghost {
+        border: 2px solid rgba(137, 45, 30, 0.2);
+        color: var(--primary);
+        font-weight: 600;
+      }
+
+      .map-actions .btn-ghost:hover {
+        border-color: var(--primary);
+        background: rgba(137, 45, 30, 0.05);
+      }
+
+      /* Responsive para móviles */
+      @media (max-width: 768px) {
+        #mapModal {
+          padding: 15px;
+        }
+
+        .map-container {
+          height: 95vh;
+          max-height: 95vh;
+          border-radius: 22px;
+        }
+
+        .map-header {
+          padding: 20px 24px 18px;
+        }
+
+        .map-header h3 {
+          font-size: 20px;
+        }
+
+        .map-close-btn {
+          width: 40px;
+          height: 40px;
+          font-size: 24px;
+        }
+
+        .map-content-wrapper {
+          padding: 20px 24px 0;
+        }
+
+        #map {
+          min-height: 300px;
+          border-radius: 16px;
+        }
+
+        .address-display {
+          padding: 20px;
+          margin-top: 20px;
+          border-radius: 16px;
+        }
+
+        .address-label {
+          font-size: 15px;
+        }
+
+        .address-text {
+          font-size: 14px;
+          padding: 10px 14px;
+        }
+
+        .map-footer {
+          padding: 20px 24px;
+        }
+
+        .map-actions {
+          flex-direction: column;
+          gap: 12px;
+        }
+
+        .map-actions .btn {
+          width: 100%;
+          min-width: unset;
+          padding: 14px 20px;
+        }
+      }
+
+      @media (max-width: 480px) {
+        .map-container {
+          height: 100vh;
+          max-height: 100vh;
+          border-radius: 0;
+          border: none;
+        }
+
+        #mapModal {
+          padding: 0;
+        }
+
+        .map-header {
+          padding: 18px 20px 16px;
+          border-radius: 0;
+        }
+
+        .map-header h3 {
+          font-size: 18px;
+        }
+
+        .map-content-wrapper {
+          padding: 16px 20px 0;
+        }
+
+        #map {
+          min-height: 280px;
+          border-radius: 14px;
+        }
+
+        .address-display {
+          padding: 18px;
+          border-radius: 14px;
+        }
+
+        .map-footer {
+          padding: 18px 20px;
+          border-radius: 0;
+        }
+
+        .address-label {
+          font-size: 14px;
+        }
+
+        .address-text {
+          font-size: 13px;
+        }
+      }
+
+      /* Mejora la barra de scroll para el contenido del mapa */
+      .map-content-wrapper::-webkit-scrollbar {
+        width: 8px;
+      }
+
+      .map-content-wrapper::-webkit-scrollbar-track {
+        background: #f1f1f1;
+        border-radius: 4px;
+      }
+
+      .map-content-wrapper::-webkit-scrollbar-thumb {
+        background: linear-gradient(135deg, var(--primary), var(--dark));
+        border-radius: 4px;
+      }
+
+      .map-content-wrapper::-webkit-scrollbar-thumb:hover {
+        background: var(--dark);
+      }
+
+      /* Indicador visual para mostrar que hay más contenido */
+      @keyframes pulse {
+        0%,
+        100% {
+          opacity: 1;
+        }
+        50% {
+          opacity: 0.6;
+        }
+      }
+
+      .scroll-indicator {
+        position: absolute;
+        bottom: 80px;
+        left: 50%;
+        transform: translateX(-50%);
+        background: linear-gradient(135deg, var(--primary), var(--dark));
+        color: white;
+        border: none;
+        border-radius: 50px;
+        padding: 10px 20px;
+        font-size: 13px;
+        font-weight: 600;
+        box-shadow: 0 6px 20px rgba(137, 45, 30, 0.3);
+        z-index: 1000;
+        display: none;
+        cursor: pointer;
+        animation: pulse 2s infinite;
+      }
+
+      .scroll-indicator:hover {
+        animation: none;
+        transform: translateX(-50%) scale(1.05);
+      }
+
+      /* Estilo para el botón de abrir mapa en el formulario */
+      .open-map-btn {
+        background: rgba(137, 45, 30, 0.08) !important;
+        border: 2px dashed rgba(137, 45, 30, 0.3) !important;
+        color: var(--primary) !important;
+        font-weight: 600 !important;
+        transition: all 0.3s ease !important;
+      }
+
+      .open-map-btn:hover {
+        background: rgba(137, 45, 30, 0.15) !important;
+        border: 2px solid var(--primary) !important;
+        transform: translateY(-2px);
+        box-shadow: 0 6px 15px rgba(137, 45, 30, 0.15) !important;
+      }
+
+      .loading-spinner {
+        border: 2px solid #f3f3f3;
+        border-top: 2px solid #892d1e;
+        border-radius: 50%;
+        width: 14px;
+        height: 14px;
+        animation: spin 1s linear infinite;
+        display: inline-block;
+        margin-right: 5px;
+      }
+      @keyframes spin {
+        0% {
+          transform: rotate(0deg);
+        }
+        100% {
+          transform: rotate(360deg);
+        }
+      }
+
+      /* --- NUEVOS ESTILOS NAVBAR Y ESTADO --- */
+      /* --- NUEVA NAVEGACIÓN PROFESIONAL --- */
+      .navbar {
+        background: var(--card);
+        padding: 10px 0; /* Ajustamos un poco para que no sea gigante */
+        border-bottom: 2px solid var(--secondary);
+        position: sticky;
+        top: 0; /* Pegado al techo */
+        margin-top: 0; /* Elimina cualquier margen superior */
+        z-index: 1000;
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+      }
+
+      .nav-inner {
+        max-width: 1200px;
+        margin: 0 auto;
+        display: flex;
+        justify-content: space-between; /* Separa los 3 grupos */
+        align-items: center;
+        padding: 0 20px;
+      }
+
+      /* 1. Lado Izquierdo: Estado del Negocio */
+      .status-container {
+        flex: 1;
+        display: flex;
+        justify-content: flex-start;
+      }
+
+      .status-badge {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        background: #f8f9fa;
+        padding: 6px 12px;
+        border-radius: 30px;
+        font-size: 13px; /* Tamaño legible */
+        font-weight: 700;
+        border: 1px solid #eee;
+      }
+
+      .status-dot {
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+      }
+
+      .status-open .status-dot {
+        background: #2ecc71;
+        box-shadow: 0 0 8px #2ecc71;
+        animation: pulse-green 2s infinite;
+      }
+
+      .status-closed .status-dot {
+        background: #e74c3c;
+      }
+
+      /* 2. Centro: El Logo (Ahora mucho más grande) */
+      .nav-logo {
+        flex: 2;
+        display: flex;
+        justify-content: center;
+      }
+
+      .nav-logo img {
+        height: 90px; /* Tamaño grande en PC */
+        width: auto;
+        filter: drop-shadow(
+          0 4px 6px rgba(0, 0, 0, 0.1)
+        ); /* Hace que resalte */
+        transition: transform 0.3s ease;
+      }
+
+      /* Estilo para los iconos de redes para que tengan buen tamaño */
+      .nav-actions .social-btn .icon {
+        width: 24px;
+        height: 24px;
+        fill: var(--primary); /* O el color que prefieras */
+      }
+
+      /* 3. Lado Derecho: Redes */
+      .nav-actions {
+        flex: 1;
+        display: flex;
+        justify-content: flex-end;
+        gap: 15px;
+      }
+
+      /* --- AJUSTES PARA CELULARES --- */
+      @media (max-width: 600px) {
+        .nav-inner {
+          padding: 0 10px;
+        }
+
+        .nav-logo img {
+          height: 65px; /* Tamaño destacado en móvil */
+        }
+
+        .status-badge {
+          padding: 4px 8px;
+          font-size: 11px; /* Un poco más chico para que entre bien */
+          gap: 5px;
+        }
+
+        /* Aquí eliminamos el 'display:none' para que el texto SÍ se vea en móvil */
+        #statusText {
+          display: inline-block !important;
+        }
+      }
+
+      @keyframes pulse-green {
+        0% {
+          transform: scale(1);
+          opacity: 1;
+        }
+        50% {
+          transform: scale(1.3);
+          opacity: 0.7;
+        }
+        100% {
+          transform: scale(1);
+          opacity: 1;
+        }
+      }
+
+      .btn-remove {
+        background-color: var(--light); /* El color cremita de tu paleta */
+        color: var(--primary); /* Tu bordó principal */
+        border: 1px solid rgba(137, 45, 30, 0.2);
+        border-radius: 8px; /* Un poco menos redondeado, más moderno */
+        width: 75px;
+        height: 30px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        font-size: 14px;
+        transition: all 0.3s ease;
+        box-shadow: 2px 2px 0px var(--primary); /* Efecto sombra sólida tipo sticker */
+      }
+
+      .btn-remove:active {
+        transform: translate(2px, 2px);
+        box-shadow: 0px 0px 0px var(--primary);
+      }
+
+      .btn-remove::before {
+        content: "✕"; /* Una X elegante */
+        font-weight: bold;
+      }
+
+      .btn-remove:hover {
+        background-color: rgba(
+          255,
+          77,
+          77,
+          0.1
+        ); /* Fondo rojizo suave al pasar el mouse */
+        color: #cc0000; /* Rojo más fuerte */
+        transform: scale(1.1);
+      }
+
+      /* Si usás un ícono o una 'X', esto lo centra */
+      .btn-remove svg,
+      .btn-remove i {
+        width: 18px;
+        height: 18px;
+      }
+
+      /* Ajuste del item del carrito para que el botón se vea bien al final */
+      .cart-item {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 10px 0;
+        border-bottom: 1px solid #eee;
+      }
+
+      #toast-container {
+        position: fixed;
+        top: 30px;
+        left: 50%;
+        transform: translateX(-50%);
+        z-index: 9999;
+      }
+
+      .toast {
+        background: var(--primary);
+        color: var(--secondary);
+        border: 1px solid var(--secondary);
+        padding: 12px 25px;
+        border-radius: 25px;
+        margin-top: 10px;
+        font-size: 14px;
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        animation: fadeInUp 0.3s ease, fadeOut 0.3s ease 2.7s;
+      }
+
+      .toast.error {
+        background: #e74c3c;
+      }
+      .toast.success {
+        background: #2ecc71;
+      }
+
+      @keyframes fadeInUp {
+        from {
+          opacity: 0;
+          transform: translateY(20px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      .payment-msg {
+        display: none; /* Empieza oculto */
+        background-color: #fff0f0;
+        color: var(--primary);
+        padding: 10px;
+        border-radius: 8px;
+        border: 1px dashed var(--primary);
+        font-size: 0.85rem;
+        font-weight: 600;
+        margin-top: 10px;
+      }
+      .talles-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(45px, 1fr));
+        gap: 8px;
+        margin-top: 10px;
+      }
+      .btn-talle {
+        background: #f0f0f0;
+        border: 1px solid #ddd;
+        padding: 8px 4px;
+        border-radius: 6px;
+        cursor: pointer;
+        font-weight: 600;
+        transition: all 0.2s;
+      }
+      .btn-talle:hover {
+        background: #000;
+        color: #fff;
+      }
+      .category-tag {
+        background: #e0f2fe;
+        color: #0369a1;
+        padding: 2px 8px;
+        border-radius: 12px;
+        font-size: 0.75rem;
+        text-transform: uppercase;
+      }
+
+      /* --- SPINNER DE CARGA CORREGIDO --- */
+      .loading-container {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        padding: 50px;
+      }
+      .spinner {
+        width: 40px;
+        height: 40px;
+        border: 4px solid rgba(0, 0, 0, 0.1);
+        border-top: 4px solid #000;
+        border-radius: 50%;
+        animation: spin 1s linear infinite;
+        margin-bottom: 15px;
+      }
+      @keyframes spin {
+        0% {
+          transform: rotate(0deg);
+        }
+        100% {
+          transform: rotate(360deg);
+        }
+      }
+
+      /* --- GRID DE PRODUCTOS MEJORADO --- */
+      .flavors-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+        gap: 20px;
+        padding: 20px;
+      }
+      .flavor-card {
+        background: white;
+        border-radius: 15px;
+        overflow: hidden;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+        transition: transform 0.3s;
+        cursor: pointer;
+        border: 1px solid #eee;
+      }
+      .flavor-card:hover {
+        transform: translateY(-5px);
+      }
+      .flavor-card-image img {
+        width: 100%;
+        height: 200px;
+        object-fit: cover;
+      }
+      .flavor-card-content {
+        padding: 15px;
+        text-align: center;
+      }
+      .flavor-card-content h3 {
+        margin: 5px 0;
+        font-size: 1.2rem;
+      }
+      .price {
+        color: #2ecc71;
+        font-weight: bold;
+        font-size: 1.1rem;
+      }
+
+      /* --- MODAL DE TALLES --- */
+      .modal {
+        display: none;
+        position: fixed;
+        z-index: 1000;
+        left: 0;
+        top: 0;
+        width: 100%;
+        height: 100%;
+        background-color: rgba(0, 0, 0, 0.5);
+        align-items: center;
+        justify-content: center;
+      }
+      .modal-content {
+        background: white;
+        padding: 25px;
+        border-radius: 20px;
+        width: 90%;
+        max-width: 400px;
+        text-align: center;
+        position: relative;
+      }
+      .talles-grid-modal {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 10px;
+        margin: 20px 0;
+      }
+      .talle-btn {
+        padding: 10px;
+        border: 1px solid #ddd;
+        background: #f9f9f9;
+        border-radius: 8px;
+        cursor: pointer;
+      }
+      .talle-btn.selected {
+        background: #000;
+        color: #fff;
+        border-color: #000;
+      }
+      .btn-confirm {
+        width: 100%;
+        padding: 12px;
+        background: #27ae60;
+        color: white;
+        border: none;
+        border-radius: 10px;
+        font-weight: bold;
+        cursor: pointer;
+      }
+    </style>
+  </head>
+
+  <body>
+    <!-- ===================================== -->
+    <!-- NAVBAR CON BOTONES DE REDES SOCIALES  -->
+    <!-- ===================================== -->
+    <nav class="navbar">
+      <div class="nav-inner">
+        <div class="status-container">
+          <div id="businessStatus" class="status-badge status-closed">
+            <div class="status-dot"></div>
+            <span id="statusText">Cargando...</span>
+          </div>
+        </div>
+
+        <div class="nav-logo">
+          <img src="img/gslogo.jpg" alt="Thai Cream" />
+        </div>
+
+        <div class="nav-actions">
+          <a
+            href="https://www.instagram.com/thaicream.posadas/"
+            target="_blank"
+            class="social-btn instagram"
+          >
+            <svg class="icon" viewBox="0 0 24 24">
+              <path
+                d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zM12 0C8.741 0 8.333.014 7.053.072 2.695.272.273 2.69.073 7.052.014 8.333 0 8.741 0 12c0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98C15.668.014 15.259 0 12 0zm0 5.838a6.162 6.162 0 100 12.324 6.162 6.162 0 000-12.324zM12 16a4 4 0 110-8 4 4 0 010 8zm6.406-11.845a1.44 1.44 0 100 2.881 1.44 1.44 0 000-2.881z"
+              />
+            </svg>
+          </a>
+          <a
+            href="https://wa.me/5493764800072"
+            target="_blank"
+            class="social-btn whatsapp"
+          >
+            <svg class="icon whatsapp-icon" viewBox="0 0 24 24">
+              <path
+                d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946.003-6.556 5.338-11.891 11.893-11.891 3.181.001 6.167 1.24 8.413 3.488 2.245 2.248 3.481 5.236 3.48 8.414-.003 6.557-5.338 11.892-11.893 11.892-1.99-.001-3.951-.5-5.688-1.448l-6.305 1.654zm6.597-3.807c1.676.995 3.276 1.591 5.392 1.592 5.448 0 9.886-4.434 9.889-9.885.002-5.462-4.415-9.89-9.881-9.892-5.452 0-9.887 4.434-9.89 9.884-.001 2.225.651 3.891 1.746 5.634l-.999 3.648 3.743-.981z"
+              />
+            </svg>
+          </a>
+        </div>
+      </div>
+    </nav>
+
+    <div class="wrap">
+      <div class="layout">
+        <!-- COLUMNA IZQUIERDA: productos -->
+        <section id="productos-section" class="section-container">
+          <div class="section-header">
+            <span class="section-badge">Catálogo</span>
+            <h2 class="section-title">Nuestros Modelos</h2>
+          </div>
+
+          <div id="flavor-container" class="flavors-grid">
+            <div class="loading-spinner">
+              Cargando modelos desde el inventario...
+            </div>
+          </div>
+        </section>
+
+        <!-- COLUMNA DERECHA: sidebar que contiene carrito + formulario -->
+        <div class="sidebar">
+          <!-- PANEL: Resumen / carrito -->
+          <div class="sidebar-card" id="cartSummary">
+            <h3>Tu carrito</h3>
+            <div id="cartList" class="cart-list">
+              <div
+                class="small text-center"
+                style="padding: 20px 0; color: var(--muted)"
+              >
+                No hay items todavía
+              </div>
+            </div>
+
+            <div class="cart-total">
+              <div class="label">Total</div>
+              <div id="total" class="amount">$0</div>
+            </div>
+          </div>
+
+          <!-- FORMULARIO (debajo del carrito) -->
+          <div id="customerForm" class="sidebar-card nice-form">
+            <h3>Datos del cliente</h3>
+
+            <div class="form-field">
+              <label>Nombre</label>
+              <input id="custName" type="text" placeholder="Tu nombre" />
+            </div>
+
+            <div class="form-field">
+              <label>Teléfono</label>
+              <input id="custPhone" type="tel" placeholder="Ej: 3764xxxxxx" />
+            </div>
+
+            <div class="form-field">
+              <label>Retiro o Entrega</label>
+              <select id="deliveryMode">
+                <option value="pickup">Retiro</option>
+                <option value="delivery">Envío a domicilio</option>
+              </select>
+            </div>
+
+            <div id="addressBlock" class="form-field" style="display: none">
+              <label>Dirección de entrega</label>
+              <div class="address-input-container">
+                <input
+                  id="custAddress"
+                  type="text"
+                  placeholder="Comienza a escribir tu dirección..."
+                  autocomplete="off"
+                />
+                <input type="hidden" id="custLat" />
+                <input type="hidden" id="custLng" />
+                <input type="hidden" id="orderId" />
+                <div id="addressSuggestions"></div>
+              </div>
+              <div
+                class="open-map-row"
+                style="
+                  display: flex;
+                  flex-direction: column;
+                  gap: 8px;
+                  margin-top: 8px;
+                "
+              >
+                <button
+                  type="button"
+                  id="openMapBtn"
+                  class="btn btn-ghost open-map-btn"
+                  style="
+                    background: rgba(137, 45, 30, 0.08);
+                    border: 2px dashed rgba(137, 45, 30, 0.3);
+                    color: var(--primary);
+                    font-weight: 600;
+                  "
+                >
+                  <span style="font-size: 18px; margin-right: 8px">📍</span>
+                  Seleccionar en el mapa
+                </button>
+
+                <div class="form-field" style="margin: 0">
+                  <label>Referencia (opcional)</label>
+                  <input
+                    id="custRef"
+                    type="text"
+                    placeholder="Ej:Departamento 2B, Portón negro, timbre 'Pérez'"
+                  />
+                </div>
+              </div>
+            </div>
+
+            <div class="form-field">
+              <label>Método de pago</label>
+              <select id="paymentMethod">
+                <option value="cash">Efectivo</option>
+                <option value="transfer">Transferencia</option>
+              </select>
+
+              <div id="paymentNotice" class="payment-msg">
+                Para envíos solo aceptamos transferencia previa.
+              </div>
+            </div>
+
+            <!-- Campo cupón -->
+            <div class="sidebar-card">
+              <h3>Cupón de Descuento</h3>
+              <div
+                class="nice-form"
+                style="display: flex; flex-direction: row; gap: 10px"
+              >
+                <input
+                  type="text"
+                  id="couponInput"
+                  placeholder="Ingresá tu código"
+                  style="flex: 1; margin: 0"
+                />
+                <button
+                  type="button"
+                  id="applyCouponBtn"
+                  class="btn btn-primary"
+                  onclick="handleApplyCoupon()"
+                  style="padding: 10px 15px"
+                >
+                  Aplicar
+                </button>
+              </div>
+              <div
+                id="couponMessage"
+                style="margin-top: 10px; font-size: 14px; font-weight: 600"
+              ></div>
+            </div>
+
+            <div class="form-field">
+              <label>Notas (opcional)</label>
+              <textarea
+                id="custNotes"
+                rows="3"
+                placeholder="Ej: sin azúcar / venir a tal hora"
+              ></textarea>
+            </div>
+
+            <button
+              id="checkoutBtn2"
+              class="btn btn-primary"
+              style="width: 100%; margin-top: 10px"
+            >
+              Enviar pedido
+            </button>
+          </div>
+        </div>
+        <!-- FIN SIDEBAR -->
+      </div>
+      <!-- END layout -->
+    </div>
+    <!-- END wrap -->
+
+    <!-- Footer fijo rediseñado -->
+    <div class="fixed-footer" id="fixedFooter">
+      <div class="footer-left">
+        <!-- Botón de carrito estético que lleva al resumen del carrito -->
+        <button id="footerCartBtn" class="cart-total-btn" title="Ver tu pedido">
+          <svg
+            class="cart-icon"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+          >
+            <path
+              d="M9 22C9.55228 22 10 21.5523 10 21C10 20.4477 9.55228 20 9 20C8.44772 20 8 20.4477 8 21C8 21.5523 8.44772 22 9 22Z"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+            <path
+              d="M20 22C20.5523 22 21 21.5523 21 21C21 20.4477 20.5523 20 20 20C19.4477 20 19 20.4477 19 21C19 21.5523 19.4477 22 20 22Z"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+            <path
+              d="M1 1H5L7.68 14.39C7.77144 14.8504 8.02191 15.264 8.38755 15.5583C8.75318 15.8526 9.2107 16.009 9.68 16H19.4C19.8693 16.009 20.3268 15.8526 20.6925 15.5583C21.0581 15.264 21.3086 14.8504 21.4 14.39L23 6H6"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+          </svg>
+          <span id="fixedTotal" class="total-amount">$0</span>
+        </button>
+      </div>
+
+      <div class="footer-actions">
+        <button id="footerAddBtn" class="btn btn-ghost" title="Ver productos">
+          Productos
+        </button>
+        <button id="fixedSendBtn" class="fixed-button">Enviar pedido</button>
+      </div>
+    </div>
+
+    <!-- Modal para personalizar productos -->
+    <div id="modal">
+      <div class="sheet">
+        <div class="modal-header">
+          <img id="modalImg" src="" />
+          <h2 id="modalTitle"></h2>
+        </div>
+
+        <div class="modal-section">
+          <h3>Toppings</h3>
+          <div id="modalToppings" class="topping-grid"></div>
+          <div class="small mt-10">El primer topping es gratis</div>
+        </div>
+
+        <div class="modal-section">
+          <h3>Salsas</h3>
+          <div id="modalSauces" class="sauce-list">
+            <div class="sauce" data-s="Chocolate">Chocolate</div>
+            <div class="sauce" data-s="Dulce de leche">Dulce de leche</div>
+            <div class="sauce" data-s="Frutilla">Frutilla</div>
+            <div class="sauce" data-s="Caramelo">Caramelo</div>
+          </div>
+        </div>
+
+        <div class="modal-section">
+          <h3>Cantidad</h3>
+          <div class="quantity-selector">
+            <button id="decreaseQty" type="button" class="qty-btn">-</button>
+            <input id="modalQty" type="number" min="1" value="1" />
+            <button id="increaseQty" type="button" class="qty-btn">+</button>
+          </div>
+        </div>
+
+        <div class="modal-section">
+          <h3>Cucharita</h3>
+          <div class="cucharita-option">
+            <input type="checkbox" id="cucharitaCheckbox" />
+            <label for="cucharitaCheckbox">Sí, incluir cucharita</label>
+          </div>
+        </div>
+
+        <div class="modal-actions">
+          <div id="modalLinePrice" class="modal-price">$0</div>
+          <div style="display: flex; gap: 12px">
+            <button class="btn btn-ghost" onclick="closeModal()">
+              Cancelar
+            </button>
+            <button id="addToCartBtn" class="btn btn-primary">
+              Agregar al carrito
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Modal para el mapa - VERSIÓN RESPONSIVE -->
+    <div id="mapModal">
+      <div class="map-container">
+        <div class="map-header">
+          <h3>Seleccioná tu ubicación en el mapa</h3>
+          <button id="closeMap" class="map-close-btn" aria-label="Cerrar">
+            ×
+          </button>
+        </div>
+
+        <div class="map-content-wrapper">
+          <div id="map"></div>
+
+          <div id="selectedAddress" class="address-display">
+            <div class="address-label">Dirección seleccionada:</div>
+            <div id="addressText" class="address-text">
+              Hacé clic en el mapa para seleccionar una ubicación
+            </div>
+          </div>
+        </div>
+
+        <div class="map-footer">
+          <div class="map-actions">
+            <button id="confirmAddress" class="btn btn-primary">
+              Usar esta dirección
+            </button>
+            <button class="btn btn-ghost" id="closeMapBottom">Cancelar</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+
+
+    <div id="talleModal" class="modal">
+    <div class="modal-content">
+        <h2 id="modalProductName">Producto</h2>
+        <p>Selecciona tu talle:</p>
+        <div id="modalTallesGrid" class="talles-grid-modal"></div>
+        <button id="btnConfirmarTalle" class="btn-confirm">Agregar al carrito</button>
+        <button onclick="cerrarModal()" style="margin-top:10px; background:none; border:none; color:gray; cursor:pointer;">Cancelar</button>
+    </div>
+</div>
+
+
+
+    <!-- ======================= -->
+    <!--        JAVASCRIPT       -->
+    <!-- ======================= -->
+
+    <script>
+    const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbyj4vZ_m-SRJGM12EpnfnFqmUDwmz196_lMyBOK6MdXcdXBYJBMHfkwURVMy_yEFPCoBw/exec"; 
+    const PHONE = "543764123456"; 
+
+    let products = [];
+    let cart = [];
+    let selectedProduct = null;
+    let selectedTalle = null;
+
+    async function init() {
+        const container = document.getElementById("flavor-container");
+        container.innerHTML = `<div class="loading-container"><div class="spinner"></div><p>Cargando catálogo...</p></div>`;
+        
+        try {
+            await updateBusinessStatus();
+            const response = await fetch(WEB_APP_URL);
+            products = await response.json();
+            renderProducts();
+        } catch (e) {
+            alert("Error al cargar productos: " + e.message);
+        }
+    }
+
+    function renderProducts() {
+        const container = document.getElementById("flavor-container");
+        container.innerHTML = "";
+
+        products.forEach(p => {
+            if (p.stock <= 0) return;
+            const card = document.createElement("div");
+            card.className = "flavor-card";
+            card.onclick = () => abrirModal(p); // Al clickear la card, abre modal
+            card.innerHTML = `
+                <div class="flavor-card-image">
+                    <img src="${p.imagen}" onerror="this.src='https://via.placeholder.com/300?text=Sin+Imagen'">
+                </div>
+                <div class="flavor-card-content">
+                    <span class="category-tag">${p.categoría}</span>
+                    <h3>${p.modelo}</h3>
+                    <p class="price">$${Number(p.precio).toLocaleString('es-AR')}</p>
+                    <p style="font-size:0.8rem; color:gray;">Disponibles: ${p.stock}</p>
+                </div>
+            `;
+            container.appendChild(card);
+        });
+    }
+
+    // --- LÓGICA DEL MODAL ---
+    function abrirModal(producto) {
+        selectedProduct = producto;
+        selectedTalle = null;
+        document.getElementById("modalProductName").innerText = producto.modelo;
+        const grid = document.getElementById("modalTallesGrid");
+        grid.innerHTML = "";
+
+        producto.talles.forEach(talle => {
+            const btn = document.createElement("button");
+            btn.className = "talle-btn";
+            btn.innerText = talle;
+            btn.onclick = () => {
+                // Deseleccionar otros
+                document.querySelectorAll('.talle-btn').forEach(b => b.classList.remove('selected'));
+                btn.classList.add('selected');
+                selectedTalle = talle;
+            };
+            grid.appendChild(btn);
+        });
+
+        document.getElementById("talleModal").style.display = "flex";
+    }
+
+    function cerrarModal() {
+        document.getElementById("talleModal").style.display = "none";
+    }
+
+    document.getElementById("btnConfirmarTalle").onclick = () => {
+        if (!selectedTalle) {
+            alert("Por favor selecciona un talle");
+            return;
+        }
+        addToCart(selectedProduct.modelo, selectedProduct.precio, selectedTalle);
+        cerrarModal();
+    };
+
+    function addToCart(modelo, precio, talle) {
+        cart.push({ flavorName: modelo, unitPrice: precio, selectedTalle: talle, qty: 1 });
+        renderCart();
+        showToast(`¡${modelo} talle ${talle} añadido!`);
+    }
+
+    function renderCart() {
+        const cartList = document.getElementById("cart-list");
+        const totalEl = document.getElementById("cart-total");
+        cartList.innerHTML = "";
+        let total = 0;
+
+        cart.forEach((item, index) => {
+            total += item.unitPrice;
+            const li = document.createElement("li");
+            li.className = "cart-item";
+            li.innerHTML = `
+                <div style="text-align:left">
+                    <strong>${item.flavorName}</strong><br>
+                    <small>Talle: ${item.selectedTalle}</small>
+                </div>
+                <div>
+                    <span>$${item.unitPrice.toLocaleString()}</span>
+                    <button onclick="cart.splice(${index},1); renderCart();" class="btn-remove">✕</button>
+                </div>
+            `;
+            cartList.appendChild(li);
+        });
+        totalEl.innerText = `$${total.toLocaleString()}`;
+    }
+
+    // --- WHATSAPP Y ESTADO (MANTENER IGUAL) ---
+    async function updateBusinessStatus() {
+        try {
+            const res = await fetch(WEB_APP_URL, {method:"POST", body:JSON.stringify({action:"getBusinessStatus"})});
+            const r = await res.json();
+            const b = document.getElementById("businessStatus");
+            const t = document.getElementById("statusText");
+            if(r.data.open) { b.className="status-badge status-open"; t.innerText="Abierto"; }
+            else { b.className="status-badge status-closed"; t.innerText="Cerrado"; }
+        } catch(e) { console.error(e); }
+    }
+
+    window.addEventListener("DOMContentLoaded", init);
+</script>
+
+    <div id="toast-container"></div>
+  </body>
+</html>
